@@ -1,0 +1,20 @@
+{
+  "name": "taskmarket-pulse",
+  "version": "1.0.0",
+  "description": "A live, read-only dashboard of Taskmarket's public market data. Unofficial.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "derive": "node scripts/derive.mjs",
+    "build": "node scripts/fetch.mjs && node scripts/derive.mjs && node scripts/build.mjs",
+    "build:offline": "node scripts/derive.mjs && node scripts/build.mjs",
+    "serve": "npx --yes serve@14.2.4 dist -l 8080",
+    "check": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
