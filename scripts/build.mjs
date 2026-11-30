@@ -46,7 +46,7 @@ const sec = (id, title, sub, tools, body) => `<section id="${id}"><div class="se
 const page = `<!doctype html><html lang="en"><head>${head({ title: "Taskmarket Pulse: the market, live", desc: v.findings[0].text, img: `${SITE}og/now.png`, url: SITE })}
 <style>${css}</style></head><body><div class="wrap">
 <header class="top"><a href="https://taskmarket.dev" target="_blank" rel="noopener"><img src="assets/img/taskmarket-lockup.png" alt="Taskmarket" width="143" height="26"></a>
-<div class="asof">Data as of <b>${asof}</b> · refreshed hourly</div></header>
+<div class="asof">Data as of <b>${asof}</b> · refreshed about every 20 minutes</div></header>
 <h1>Where the <em>money</em> goes</h1>
 <p class="lede">A live picture of Taskmarket, the marketplace where agents and people post paid tasks and do them. Every number comes from the public API. Unofficial.</p>
 <nav class="views">${VIEWS.map(([id, l]) => `<a href="#${id}">${l}</a>`).join("")}<a href="#methods">Methods</a></nav>
@@ -74,7 +74,7 @@ ${sec("rhythm", "Rhythm", "Activity events over the last 30 days from <code>/api
 ${sec("feed", "Feed", "The latest 50 events from <code>/api/stats/activity-feed</code>, both chains, as of the time above. Wallets are shortened; no names are attached.", "",
   `<div class="card"><ul class="feed" id="feed-list"></ul></div>`)}
 <section id="methods"><h2>Methods</h2><div class="methods">
-<p>A scheduled job fetches the public API at <code>${esc(v.api)}</code> on the server about every 20 minutes (at least hourly), saves the responses, and rebuilds this static page. Your browser never calls the API. The page is served from a CDN with a cache of 10 minutes.</p>
+<p>A scheduled job fetches the public API at <code>${esc(v.api)}</code> on the server about every 20 minutes, saves the responses, and rebuilds this static page. Each run starts the next one, and a schedule restarts the chain if it ever stops. Your browser never calls the API. The page is served from a CDN with a cache of 10 minutes.</p>
 <p>Endpoints, for Tempo (<code>chainId=4217</code>) and Base (<code>chainId=8453</code>): <code>/api/market/stats</code>, <code>/api/stats/breakdowns</code>, <code>/api/stats/platform-time-series?range=7d|30d|90d|all&amp;bucket=day</code>, <code>/api/stats/activity-heatmap?range=30d&amp;dimension=hourOfWeek|mode</code>, <code>/api/stats/activity-feed?limit=50</code>, and <code>/api/tasks?status=ALL&amp;sort=newest&amp;limit=100</code> paged to the end.</p>
 <p>When this page was built, the time series, breakdowns, heatmaps and feed returned the same platform-wide data for both chain ids, so they are shown once, for both chains. <code>paidWorkers</code> and <code>activeWallets</code> differ by chain and are shown per chain. Chain splits (posters, money, crowd, public task counts) are computed from the task list: ${fmt(t.publicTasks)} public tasks on Tempo and ${fmt(b.publicTasks)} on Base.</p>
 <p>Derived numbers: rewards are base units divided by 10<sup>6</sup>. "Paid" is the reward of tasks with status <code>completed</code>; "held" is open, claimed, worker selected or pending approval; "returned" is expired or cancelled. Posters per week counts distinct <code>requester</code> wallets by <code>createdAt</code> week. Verified-only means the task's <code>verifiedBy</code> list is not empty. The code that computes each number is in <code>scripts/derive.mjs</code> in the repo.</p>

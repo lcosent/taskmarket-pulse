@@ -2,7 +2,7 @@ name: Refresh and deploy
 
 on:
   schedule:
-    - cron: "7,27,47 * * * *"   # about every 20 minutes, so a delayed run still keeps the data under an hour old
+    - cron: "7,27,47 * * * *"   # backstop only: GitHub runs scheduled jobs late or skips them (3 runs in the first 30 hours)
   workflow_dispatch:
   push:
     branches: [main]
@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write   # lets the last job start the next run (see "next" below)
 
 concurrency:
   group: pages
@@ -46,3 +47,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub's cron is not reliable enough to keep the data under an hour old, so each run starts the next one.
+  # A workflow_dispatch made with GITHUB_TOKEN is allowed to start a new run. The concurrency group above keeps
+  # at most one run going and one waiting, so a cron run and this chain never pile up. If the chain breaks,
+  # the next cron run starts it again.
+  next:
+    needs: deploy
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - run: sleep 900
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

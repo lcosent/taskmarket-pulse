@@ -32,6 +32,8 @@ GitHub Actions, every ~20 min ──> scripts/fetch.mjs   (calls api.taskmarket.
 
 The browser never calls the API: the API does not allow cross-site browser requests, and a static page is fast on a phone. The page shows a "data as of" time. If a refresh fails, the last good build stays live.
 
+GitHub runs scheduled workflows late or skips them, so the schedule is only a backstop: the last job of each run waits 15 minutes and starts the next run (a `workflow_dispatch` made with the built-in token). The workflow's concurrency group keeps at most one run going and one waiting, and if the chain ever stops, the next scheduled run starts it again.
+
 Endpoints used, for `chainId=4217` (Tempo) and `chainId=8453` (Base):
 
 - `/api/market/stats`
